@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sistema experto de selección de candidatos</title>
   <link rel="icon" href="data:,">
+  <script>
+    // Aplica el tema guardado antes de pintar (evita el parpadeo)
+    try { const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
+  </script>
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -14,11 +18,15 @@
         <h1>Sistema experto de selección</h1>
         <p class="sub">Scala calcula · Prolog infiere · Python integra</p>
       </div>
-      <nav id="tabs">
-        <button data-tab="evaluacion" class="activo">Evaluación</button>
-        <button data-tab="candidatos">Candidatos</button>
-        <button data-tab="puestos">Puestos</button>
-      </nav>
+      <div class="top-der">
+        <nav id="tabs">
+          <button data-tab="evaluacion" class="activo">Evaluación</button>
+          <button data-tab="estadisticas">Estadísticas</button>
+          <button data-tab="candidatos">Candidatos</button>
+          <button data-tab="puestos">Puestos</button>
+        </nav>
+        <button id="btnTema" class="tema" title="Cambiar tema" aria-label="Cambiar tema"></button>
+      </div>
     </div>
   </header>
 
@@ -41,6 +49,27 @@
         </table>
       </div>
       <p class="nota">Las habilidades resaltadas son las que pide el puesto. Prolog marca "Recomendado" a los aptos con nota ≥ 85, que en Scala cuentan como "Apto".</p>
+    </section>
+
+    <!-- ESTADÍSTICAS -->
+    <section id="estadisticas" class="vista">
+      <p id="estadoStats" class="estado"></p>
+      <div id="statsGeneral" class="metricas"></div>
+      <div class="grid2 igual">
+        <div class="card">
+          <h2>Puntaje por puesto <span class="etq">pandas groupby + numpy</span></h2>
+          <div id="statsPuestos"></div>
+        </div>
+        <div class="card">
+          <h2>Mejor puesto para cada candidato <span class="etq">idxmax</span></h2>
+          <table class="tabla"><tbody id="statsMejor"></tbody></table>
+        </div>
+      </div>
+      <div class="card espacio">
+        <h2>Matriz candidato × puesto <span class="etq">pivot_table</span></h2>
+        <div id="statsMatriz"></div>
+      </div>
+      <p class="nota">Calculado en Python con pandas y numpy a partir de los resultados de Scala y Prolog. También se guarda en data/resultados.json.</p>
     </section>
 
     <!-- CANDIDATOS -->
@@ -80,7 +109,30 @@
 
     <!-- PUESTOS -->
     <section id="puestos" class="vista">
-      <div id="listaPuestos" class="grid-puestos"></div>
+      <div class="grid2">
+        <div id="listaPuestos" class="grid-puestos"></div>
+
+        <form id="formPuesto" class="card form">
+          <h2>Registrar puesto</h2>
+          <label>Nombre del puesto <input name="nombre" placeholder="Ingeniero de IA" required></label>
+          <div class="fila">
+            <label>Experiencia mínima (años) <input name="exp_min" type="number" min="0" max="40" placeholder="2" required></label>
+            <label>Nota mínima <input name="nota_min" type="number" min="0" max="100" placeholder="75" required></label>
+          </div>
+          <label>Estudios mínimos
+            <select name="estudios_min">
+              <option value="tecnico">Técnico</option>
+              <option value="bachiller" selected>Bachiller</option>
+              <option value="licenciado">Licenciado</option>
+              <option value="maestria">Maestría</option>
+            </select>
+          </label>
+          <label>Habilidades requeridas (separadas por coma) <input name="requisitos" placeholder="python, prolog" required></label>
+          <button class="primario" type="submit">Registrar y evaluar</button>
+          <p id="msgPuesto" class="estado"></p>
+          <p class="nota">Las reglas de Prolog (apto, recomendado, en_evaluacion, no_apto) se aplican solas: Python genera los hechos <code>puesto/5</code> y <code>requiere/2</code> del nuevo puesto.</p>
+        </form>
+      </div>
     </section>
   </main>
 

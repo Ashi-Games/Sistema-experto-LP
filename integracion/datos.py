@@ -10,6 +10,12 @@ def _leer(nombre):
         return json.load(f)
 
 
+def _guardar(nombre, registros):
+    """Guarda un registro por línea, igual que el formato original."""
+    filas = ",\n  ".join(json.dumps(r, ensure_ascii=False) for r in registros)
+    (DATA / nombre).write_text(f"[\n  {filas}\n]\n", encoding="utf-8")
+
+
 def cargar_candidatos():
     return _leer("candidatos.json")
 
@@ -19,6 +25,8 @@ def cargar_puestos():
 
 
 def guardar_candidatos(candidatos):
-    """Guarda un candidato por línea, igual que el formato original."""
-    filas = ",\n  ".join(json.dumps(c, ensure_ascii=False) for c in candidatos)
-    (DATA / "candidatos.json").write_text(f"[\n  {filas}\n]\n", encoding="utf-8")
+    _guardar("candidatos.json", candidatos)
+
+
+def guardar_puestos(puestos):
+    _guardar("puestos.json", puestos)

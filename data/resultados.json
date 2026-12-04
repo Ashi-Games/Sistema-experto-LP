@@ -1,0 +1,260 @@
+{
+  "generado": "2026-12-04T01:35:45",
+  "evaluaciones": [
+    {
+      "puesto_id": "p1",
+      "puesto": "Desarrollador Backend",
+      "id": "c1",
+      "nombre": "Ana",
+      "puntaje": 97,
+      "scala": "Apto",
+      "prolog": "Recomendado",
+      "ok": true
+    },
+    {
+      "puesto_id": "p1",
+      "puesto": "Desarrollador Backend",
+      "id": "c3",
+      "nombre": "Marta",
+      "puntaje": 96,
+      "scala": "Apto",
+      "prolog": "Recomendado",
+      "ok": true
+    },
+    {
+      "puesto_id": "p1",
+      "puesto": "Desarrollador Backend",
+      "id": "c6",
+      "nombre": "Diego",
+      "puntaje": 95,
+      "scala": "Apto",
+      "prolog": "Apto",
+      "ok": true
+    },
+    {
+      "puesto_id": "p1",
+      "puesto": "Desarrollador Backend",
+      "id": "c5",
+      "nombre": "Carla",
+      "puntaje": 81,
+      "scala": "EnEvaluacion",
+      "prolog": "EnEvaluacion",
+      "ok": true
+    },
+    {
+      "puesto_id": "p1",
+      "puesto": "Desarrollador Backend",
+      "id": "c2",
+      "nombre": "Luis",
+      "puntaje": 53,
+      "scala": "NoApto",
+      "prolog": "NoApto",
+      "ok": true
+    },
+    {
+      "puesto_id": "p1",
+      "puesto": "Desarrollador Backend",
+      "id": "c4",
+      "nombre": "Jose",
+      "puntaje": 39,
+      "scala": "NoApto",
+      "prolog": "NoApto",
+      "ok": true
+    },
+    {
+      "puesto_id": "p2",
+      "puesto": "Analista de Datos",
+      "id": "c3",
+      "nombre": "Marta",
+      "puntaje": 96,
+      "scala": "Apto",
+      "prolog": "Recomendado",
+      "ok": true
+    },
+    {
+      "puesto_id": "p2",
+      "puesto": "Analista de Datos",
+      "id": "c1",
+      "nombre": "Ana",
+      "puntaje": 84,
+      "scala": "EnEvaluacion",
+      "prolog": "EnEvaluacion",
+      "ok": true
+    },
+    {
+      "puesto_id": "p2",
+      "puesto": "Analista de Datos",
+      "id": "c6",
+      "nombre": "Diego",
+      "puntaje": 82,
+      "scala": "EnEvaluacion",
+      "prolog": "EnEvaluacion",
+      "ok": true
+    },
+    {
+      "puesto_id": "p2",
+      "puesto": "Analista de Datos",
+      "id": "c5",
+      "nombre": "Carla",
+      "puntaje": 81,
+      "scala": "EnEvaluacion",
+      "prolog": "EnEvaluacion",
+      "ok": true
+    },
+    {
+      "puesto_id": "p2",
+      "puesto": "Analista de Datos",
+      "id": "c2",
+      "nombre": "Luis",
+      "puntaje": 54,
+      "scala": "NoApto",
+      "prolog": "NoApto",
+      "ok": true
+    },
+    {
+      "puesto_id": "p2",
+      "puesto": "Analista de Datos",
+      "id": "c4",
+      "nombre": "Jose",
+      "puntaje": 52,
+      "scala": "NoApto",
+      "prolog": "NoApto",
+      "ok": true
+    }
+  ],
+  "estadisticas": {
+    "general": {
+      "evaluaciones": 12,
+      "candidatos": 6,
+      "puestos": 2,
+      "promedio": 75.8,
+      "desviacion": 19.8,
+      "coincidencia": 100.0,
+      "por_clasificacion": {
+        "Apto": 4,
+        "EnEvaluacion": 4,
+        "NoApto": 4
+      }
+    },
+    "puestos": [
+      {
+        "id": "p1",
+        "nombre": "Desarrollador Backend",
+        "candidatos": 6,
+        "promedio": 76.8,
+        "mediana": 88.0,
+        "desviacion": 22.8,
+        "maximo": 97,
+        "minimo": 39,
+        "mejor": "Ana",
+        "aptos": 3,
+        "en_evaluacion": 1,
+        "no_aptos": 2,
+        "coincidencia": 100.0
+      },
+      {
+        "id": "p2",
+        "nombre": "Analista de Datos",
+        "candidatos": 6,
+        "promedio": 74.8,
+        "mediana": 81.5,
+        "desviacion": 16.2,
+        "maximo": 96,
+        "minimo": 52,
+        "mejor": "Marta",
+        "aptos": 1,
+        "en_evaluacion": 3,
+        "no_aptos": 2,
+        "coincidencia": 100.0
+      }
+    ],
+    "matriz": {
+      "puestos": [
+        "p1",
+        "p2"
+      ],
+      "filas": [
+        {
+          "nombre": "Ana",
+          "puntajes": [
+            97,
+            84
+          ]
+        },
+        {
+          "nombre": "Marta",
+          "puntajes": [
+            96,
+            96
+          ]
+        },
+        {
+          "nombre": "Diego",
+          "puntajes": [
+            95,
+            82
+          ]
+        },
+        {
+          "nombre": "Carla",
+          "puntajes": [
+            81,
+            81
+          ]
+        },
+        {
+          "nombre": "Luis",
+          "puntajes": [
+            53,
+            54
+          ]
+        },
+        {
+          "nombre": "Jose",
+          "puntajes": [
+            39,
+            52
+          ]
+        }
+      ]
+    },
+    "mejor_puesto": [
+      {
+        "nombre": "Ana",
+        "puesto": "Desarrollador Backend",
+        "puntaje": 97,
+        "clasificacion": "Apto"
+      },
+      {
+        "nombre": "Marta",
+        "puesto": "Desarrollador Backend",
+        "puntaje": 96,
+        "clasificacion": "Apto"
+      },
+      {
+        "nombre": "Diego",
+        "puesto": "Desarrollador Backend",
+        "puntaje": 95,
+        "clasificacion": "Apto"
+      },
+      {
+        "nombre": "Carla",
+        "puesto": "Desarrollador Backend",
+        "puntaje": 81,
+        "clasificacion": "EnEvaluacion"
+      },
+      {
+        "nombre": "Luis",
+        "puesto": "Analista de Datos",
+        "puntaje": 54,
+        "clasificacion": "NoApto"
+      },
+      {
+        "nombre": "Jose",
+        "puesto": "Analista de Datos",
+        "puntaje": 52,
+        "clasificacion": "NoApto"
+      }
+    ]
+  }
+}

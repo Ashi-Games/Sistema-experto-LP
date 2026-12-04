@@ -29,8 +29,26 @@ document.querySelectorAll("#tabs button").forEach((b) => {
   b.onclick = () => {
     document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("activo", x === b));
     document.querySelectorAll(".vista").forEach((v) => v.classList.toggle("activa", v.id === b.dataset.tab));
+    if (b.dataset.tab === "estadisticas") cargarEstadisticas();
   };
 });
+
+// ---------- Tema claro / oscuro ----------
+const oscuroSistema = matchMedia("(prefers-color-scheme: dark)");
+const temaActual = () => document.documentElement.dataset.tema || (oscuroSistema.matches ? "oscuro" : "claro");
+function pintarBotonTema() {
+  const oscuro = temaActual() === "oscuro";
+  $("#btnTema").textContent = oscuro ? "☀" : "☾";
+  $("#btnTema").title = oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+}
+$("#btnTema").onclick = () => {
+  const nuevo = temaActual() === "oscuro" ? "claro" : "oscuro";
+  document.documentElement.dataset.tema = nuevo;
+  try { localStorage.setItem("tema", nuevo); } catch (e) {}
+  pintarBotonTema();
+};
+oscuroSistema.addEventListener("change", pintarBotonTema);
+pintarBotonTema();
 
 // ---------- Carga ----------
 async function cargarDatos() {
@@ -41,6 +59,13 @@ async function cargarDatos() {
   if (actual) sel.value = actual;
   pintarCandidatos();
   pintarPuestos();
+}
+
+// Después de registrar o eliminar algo
+async function refrescar() {
+  await cargarDatos();
+  await cargarEvaluacion();
+  if ($("#estadisticas").classList.contains("activa")) cargarEstadisticas();
 }
 
 async function cargarEvaluacion() {
@@ -125,8 +150,7 @@ $("#filasCand").onclick = async (e) => {
   try {
     await api(`/api/candidatos/${encodeURIComponent(id)}`, { method: "DELETE" });
     estado("#msgForm", `Candidato ${id} eliminado`, "ok");
-    await cargarDatos();
-    cargarEvaluacion();
+    refrescar();
   } catch (err) {
     estado("#msgForm", err.message, "error");
   }
@@ -143,8 +167,7 @@ $("#formCand").onsubmit = async (e) => {
     });
     estado("#msgForm", `Registrado: ${nuevo.nombre} (${nuevo.id}). Revisa la pestaña Evaluación.`, "ok");
     e.target.reset();
-    await cargarDatos();
-    cargarEvaluacion();
+    refrescar();
   } catch (err) {
     estado("#msgForm", err.message, "error");
   }
@@ -155,8 +178,10 @@ function pintarPuestos() {
   $("#listaPuestos").innerHTML = datos.puestos
     .map((p) => `
       <div class="card puesto">
-        <span class="id">${esc(p.id)}</span>
-        <h2>${esc(p.nombre)}</h2>
+        <div class="cab-p">
+          <div><span class="id">${esc(p.id)}</span><h2>${esc(p.nombre)}</h2></div>
+          <button class="borrar" data-id="${esc(p.id)}" title="Eliminar puesto">Eliminar</button>
+        </div>
         <dl>
           <dt>Experiencia mínima</dt><dd>${p.exp_min} años</dd>
           <dt>Estudios mínimos</dt><dd>${esc(ESTUDIOS[p.estudios_min] || p.estudios_min)}</dd>
@@ -165,6 +190,92 @@ function pintarPuestos() {
         </dl>
       </div>`)
     .join("");
+}
+
+$("#listaPuestos").onclick = async (e) => {
+  const id = e.target.dataset.id;
+  if (!id || !confirm(`¿Eliminar el puesto ${id}?`)) return;
+  try {
+    await api(`/api/puestos/${encodeURIComponent(id)}`, { method: "DELETE" });
+    estado("#msgPuesto", `Puesto ${id} eliminado`, "ok");
+    refrescar();
+  } catch (err) {
+    estado("#msgPuesto", err.message, "error");
+  }
+};
+
+$("#formPuesto").onsubmit = async (e) => {
+  e.preventDefault();
+  const cuerpo = Object.fromEntries(new FormData(e.target));
+  try {
+    const nuevo = await api("/api/puestos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo),
+    });
+    estado("#msgPuesto", `Registrado: ${nuevo.nombre} (${nuevo.id}). Ya aparece en Evaluación.`, "ok");
+    e.target.reset();
+    await cargarDatos();
+    $("#selPuesto").value = nuevo.id;
+    refrescar();
+  } catch (err) {
+    estado("#msgPuesto", err.message, "error");
+  }
+};
+
+// ---------- Estadísticas (pandas + numpy en Python) ----------
+async function cargarEstadisticas() {
+  estado("#estadoStats", "Calculando estadísticas…", "cargando");
+  try {
+    pintarEstadisticas(await api("/api/estadisticas"));
+    estado("#estadoStats", "");
+  } catch (e) {
+    estado("#estadoStats", e.message, "error");
+  }
+}
+
+function pintarEstadisticas(s) {
+  const g = s.general;
+  if (!g.evaluaciones) {
+    $("#statsGeneral").innerHTML = "";
+    $("#statsPuestos").innerHTML = $("#statsMejor").innerHTML = $("#statsMatriz").innerHTML = "";
+    estado("#estadoStats", "No hay evaluaciones todavía.");
+    return;
+  }
+  const c = g.por_clasificacion;
+  $("#statsGeneral").innerHTML = [
+    ["Evaluaciones", g.evaluaciones, ""],
+    ["Puntaje promedio", g.promedio, ""],
+    ["Desviación estándar", g.desviacion, ""],
+    ["Aptos / En eval. / No aptos", `${c.Apto || 0} / ${c.EnEvaluacion || 0} / ${c.NoApto || 0}`, "warn"],
+    ["Coincidencia Scala-Prolog", `${g.coincidencia}%`, g.coincidencia === 100 ? "ok" : "bad"],
+  ].map(([t, v, k]) => `<div class="metrica ${k}"><span>${t}</span><strong>${v}</strong></div>`).join("");
+
+  $("#statsPuestos").innerHTML = s.puestos.map((p) => `
+    <div class="stat-puesto">
+      <div class="cab"><strong>${esc(p.nombre)}</strong><span class="estado">mejor: ${esc(p.mejor)}</span></div>
+      <div class="rango" title="Rango de puntajes (mín–máx) y promedio">
+        <div class="tramo" style="left:${p.minimo}%;width:${p.maximo - p.minimo}%"></div>
+        <div class="prom" style="left:calc(${p.promedio}% - 1px)"></div>
+      </div>
+      <div class="datos">
+        <span>Prom. <b>${p.promedio}</b></span><span>Mediana <b>${p.mediana}</b></span>
+        <span>Desv. <b>${p.desviacion}</b></span><span>Mín–máx <b>${p.minimo}–${p.maximo}</b></span>
+        <span>${badge("Apto")} ${p.aptos}</span><span>${badge("EnEvaluacion")} ${p.en_evaluacion}</span><span>${badge("NoApto")} ${p.no_aptos}</span>
+      </div>
+    </div>`).join("");
+
+  const nombrePuesto = Object.fromEntries(datos.puestos.map((p) => [p.id, p.nombre]));
+  $("#statsMejor").innerHTML = s.mejor_puesto.map((m) => `
+    <tr><td><strong>${esc(m.nombre)}</strong></td><td>${esc(m.puesto)}</td>
+    <td class="num">${m.puntaje}</td><td>${badge(m.clasificacion)}</td></tr>`).join("");
+
+  const celda = (v) => v === null ? `<td>–</td>`
+    : `<td style="background:color-mix(in srgb, var(--acc) ${Math.round(v * 0.85)}%, transparent);color:${v > 60 ? "#fff" : "var(--txt)"}">${v}</td>`;
+  $("#statsMatriz").innerHTML = `<div style="overflow-x:auto"><table class="matriz">
+    <tr><th>Candidato</th>${s.matriz.puestos.map((id) => `<th title="${esc(nombrePuesto[id] || id)}">${esc(nombrePuesto[id] || id)}</th>`).join("")}</tr>
+    ${s.matriz.filas.map((f) => `<tr><td class="nom">${esc(f.nombre)}</td>${f.puntajes.map(celda).join("")}</tr>`).join("")}
+  </table></div>`;
 }
 
 // ---------- Inicio ----------

@@ -1,0 +1,4 @@
+# Librerías externas (solo para las estadísticas)
+# Instalar con: py -m pip install -r requirements.txt
+numpy
+pandas

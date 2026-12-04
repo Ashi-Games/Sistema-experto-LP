@@ -16,12 +16,9 @@ def coinciden(scala, prolog):
     return scala == ("Apto" if prolog == "Recomendado" else prolog)
 
 
-def evaluar_todo(candidatos, puestos):
-    """Ejecuta Scala y Prolog y devuelve, por puesto, las filas ya comparadas."""
-    resultados = ejecutar_scala(candidatos, puestos)
-    inferencia = consultar_prolog(candidatos, puestos)
+def combinar(candidatos, puestos, resultados, inferencia):
+    """Junta lo que devolvió Scala con lo que infirió Prolog, por puesto."""
     nombres = {c["id"]: c["nombre"] for c in candidatos}
-
     salida = []
     for p in puestos:
         filas = []
@@ -37,3 +34,10 @@ def evaluar_todo(candidatos, puestos):
             })
         salida.append({"puesto": p, "filas": filas})
     return salida
+
+
+def evaluar_todo(candidatos, puestos):
+    """Ejecuta Scala y Prolog y devuelve, por puesto, las filas ya comparadas."""
+    resultados = ejecutar_scala(candidatos, puestos)
+    inferencia = consultar_prolog(candidatos, puestos)
+    return combinar(candidatos, puestos, resultados, inferencia)
