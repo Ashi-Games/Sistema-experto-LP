@@ -1,4 +1,5 @@
 """Análisis de resultados con pandas y numpy (ciencia de datos)."""
+import io
 import json
 from datetime import datetime
 
@@ -17,7 +18,7 @@ def a_dataframe(evaluacion):
         for b in evaluacion
         for f in b["filas"]
     ]
-    return pd.DataFrame(filas, columns=["puesto_id", "puesto", "id", "nombre", "puntaje", "scala", "prolog", "ok"])
+    return pd.DataFrame(filas, columns=["puesto_id", "puesto", "id", "nombre", "puntaje", "scala", "prolog", "ok", "motivos"])
 
 
 def _por_puesto(df):
@@ -88,6 +89,44 @@ def guardar(evaluacion, stats=None):
     }
     RESULTADOS.write_text(json.dumps(datos, ensure_ascii=False, indent=2, default=_nativo), encoding="utf-8")
     return RESULTADOS
+
+
+def exportar(evaluacion, formato):
+    """Devuelve (bytes, tipo MIME, nombre de archivo) en CSV o Excel."""
+    df = a_dataframe(evaluacion)
+    tabla = pd.DataFrame({
+        "Puesto": df["puesto"],
+        "Candidato": df["nombre"],
+        "Puntaje": df["puntaje"],
+        "Clasificación (Scala)": df["scala"],
+        "Inferencia (Prolog)": df["prolog"],
+        "Coinciden": df["ok"].map({True: "Sí", False: "No"}),
+        "Motivos (Prolog)": df["motivos"].map(lambda m: "; ".join(m) if m else "Cumple todos los requisitos"),
+    })
+    fecha = datetime.now().strftime("%Y%m%d_%H%M")
+
+    if formato == "csv":
+        # utf-8-sig para que Excel muestre bien las tildes
+        return tabla.to_csv(index=False).encode("utf-8-sig"), "text/csv", f"resultados_{fecha}.csv"
+
+    if formato == "xlsx":
+        por_puesto = pd.DataFrame(resumen(evaluacion)["puestos"]).rename(columns={
+            "id": "Id", "nombre": "Puesto", "candidatos": "Candidatos", "promedio": "Promedio",
+            "mediana": "Mediana", "desviacion": "Desviación", "maximo": "Máximo", "minimo": "Mínimo",
+            "mejor": "Mejor candidato", "aptos": "Aptos", "en_evaluacion": "En evaluación",
+            "no_aptos": "No aptos", "coincidencia": "Coincidencia (%)"})
+        buffer = io.BytesIO()
+        with pd.ExcelWriter(buffer, engine="openpyxl") as libro:
+            tabla.to_excel(libro, sheet_name="Evaluaciones", index=False)
+            por_puesto.to_excel(libro, sheet_name="Por puesto", index=False)
+            for hoja in libro.sheets.values():          # ancho de columnas automático
+                for columna in hoja.columns:
+                    ancho = max(len(str(c.value or "")) for c in columna) + 2
+                    hoja.column_dimensions[columna[0].column_letter].width = min(ancho, 70)
+        tipo = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        return buffer.getvalue(), tipo, f"resultados_{fecha}.xlsx"
+
+    raise ValueError("Formato no válido: usa csv o xlsx")
 
 
 def _nativo(valor):

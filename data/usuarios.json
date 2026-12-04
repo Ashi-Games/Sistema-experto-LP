@@ -1,0 +1,4 @@
+[
+  {"usuario": "admin", "nombre": "Administrador", "rol": "admin", "sal": "8d4d286c934799ef9171163441c9f98b", "hash": "754ef5c52df04c74e23e7a4b04ad497b44893cb9803f145a213a763e8cd5730b"},
+  {"usuario": "evaluador", "nombre": "Evaluador", "rol": "evaluador", "sal": "b7c71326018e2d1c4d486e9962143282", "hash": "f06ac40d6a698bcc3cd1e3000d57713d06ecd06bc2d648e14102ba9a2b53f0ea"}
+]

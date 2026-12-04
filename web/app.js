@@ -11,6 +11,10 @@ let evaluacion = null;
 // ---------- API ----------
 async function api(ruta, opciones) {
   const r = await fetch(ruta, opciones);
+  if (r.status === 401) {               // sesión vencida o no iniciada
+    location.href = "/login.html";
+    throw new Error("Inicia sesión para continuar");
+  }
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || "Error del servidor");
   return j;
@@ -32,23 +36,6 @@ document.querySelectorAll("#tabs button").forEach((b) => {
     if (b.dataset.tab === "estadisticas") cargarEstadisticas();
   };
 });
-
-// ---------- Tema claro / oscuro ----------
-const oscuroSistema = matchMedia("(prefers-color-scheme: dark)");
-const temaActual = () => document.documentElement.dataset.tema || (oscuroSistema.matches ? "oscuro" : "claro");
-function pintarBotonTema() {
-  const oscuro = temaActual() === "oscuro";
-  $("#btnTema").textContent = oscuro ? "☀" : "☾";
-  $("#btnTema").title = oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
-}
-$("#btnTema").onclick = () => {
-  const nuevo = temaActual() === "oscuro" ? "claro" : "oscuro";
-  document.documentElement.dataset.tema = nuevo;
-  try { localStorage.setItem("tema", nuevo); } catch (e) {}
-  pintarBotonTema();
-};
-oscuroSistema.addEventListener("change", pintarBotonTema);
-pintarBotonTema();
 
 // ---------- Carga ----------
 async function cargarDatos() {
@@ -124,9 +111,35 @@ function pintarEvaluacion() {
         <td>${badge(x.scala)}</td>
         <td>${badge(x.prolog)}</td>
         <td class="${x.ok ? "si" : "no"}">${x.ok ? "✓ sí" : "✗ no"}</td>
+        <td><button class="porque" data-fila="${i}" aria-expanded="false">¿Por qué?</button></td>
+      </tr>
+      <tr class="detalle" id="detalle-${i}" hidden>
+        <td></td>
+        <td colspan="6">${explicacion(x, p)}</td>
       </tr>`)
     .join("");
 }
+
+// Texto del módulo de explicación (motivos que devuelve Prolog)
+function explicacion(x, p) {
+  if (!x.motivos || x.motivos.length === 0) {
+    const extra = x.prolog === "Recomendado" ? " Además su nota es ≥ 85, por eso Prolog lo <b>recomienda</b>." : "";
+    return `<div class="motivos ok">✓ Cumple todos los requisitos de ${esc(p.nombre)}: experiencia, estudios, nota y habilidades.${extra}</div>`;
+  }
+  const regla = x.scala === "EnEvaluacion"
+    ? "Cumple experiencia y estudios, así que queda <b>en evaluación</b>, pero le falta:"
+    : "No cumple los requisitos básicos (experiencia o estudios), por eso es <b>no apto</b>:";
+  return `<div class="motivos">${regla}<ul>${x.motivos.map((m) => `<li>✗ ${esc(m)}</li>`).join("")}</ul></div>`;
+}
+
+$("#filasEval").onclick = (e) => {
+  const b = e.target.closest(".porque");
+  if (!b) return;
+  const det = $(`#detalle-${b.dataset.fila}`);
+  det.hidden = !det.hidden;
+  b.setAttribute("aria-expanded", String(!det.hidden));
+  b.classList.toggle("abierto", !det.hidden);
+};
 
 // ---------- Candidatos ----------
 function pintarCandidatos() {
@@ -278,9 +291,22 @@ function pintarEstadisticas(s) {
   </table></div>`;
 }
 
+// ---------- Sesión ----------
+async function cargarSesion() {
+  const u = await api("/api/sesion");
+  $("#usuarioActual").innerHTML = `${esc(u.nombre)} <span class="rol ${u.rol}">${u.rol === "admin" ? "admin" : "evaluador"}</span>`;
+  document.body.classList.toggle("solo-lectura", !u.puede_editar);
+}
+
+$("#btnSalir").onclick = async () => {
+  await fetch("/api/logout", { method: "POST" });
+  location.href = "/login.html";
+};
+
 // ---------- Inicio ----------
 $("#selPuesto").onchange = pintarEvaluacion;
 $("#btnEvaluar").onclick = cargarEvaluacion;
-cargarDatos()
+cargarSesion()
+  .then(cargarDatos)
   .then(cargarEvaluacion)
   .catch((e) => estado("#estadoEval", e.message, "error"));

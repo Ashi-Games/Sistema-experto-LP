@@ -1,4 +1,5 @@
-# Librerías externas (solo para las estadísticas)
+# Librerías externas (estadísticas y exportación)
 # Instalar con: py -m pip install -r requirements.txt
 numpy
 pandas
+openpyxl

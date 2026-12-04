@@ -1,24 +1,28 @@
 # Sistema Experto de Selección de Candidatos
 
-Proyecto del curso Lenguajes de Programación. Sistema experto multilenguaje que evalúa candidatos para puestos de trabajo:
+Proyecto final del curso **Lenguajes de Programación** (UTP). Sistema experto multilenguaje que evalúa candidatos para puestos de trabajo según experiencia, estudios, habilidades y nota de entrevista.
 
-- **Python**: integrador. Lee los datos, se comunica con Scala y Prolog y muestra el resultado.
-- **Scala**: lógica principal (puntaje, filtrado, ranking, pattern matching).
-- **Prolog**: base de conocimientos y reglas de inferencia.
+- **Python**: integrador. Lee los datos, se comunica con Scala y Prolog, calcula estadísticas (pandas, numpy) y ofrece una interfaz web con login.
+- **Scala**: lógica principal (puntaje, clasificación con pattern matching, ranking, `Map`, `filter`).
+- **Prolog**: base de conocimientos, reglas de inferencia y módulo de explicación (`motivo/3`).
 
 ## Arquitectura
 
 ```
-          USUARIO
-             |
-          Python (main.py)
-         /           \
-     Scala          Prolog
-  (puntaje y      (reglas e
- clasificación)   inferencia)
+                 USUARIO
+                    |
+        Python (main.py / web.py)
+           /                \
+       Scala               Prolog
+   (puntaje y           (reglas, inferencia
+  clasificación)          y explicación)
+           \                /
+              RESULTADO
 ```
 
-Flujo: Python lee `data/*.json` → se los envía a Scala → recibe puntajes y clasificación → genera `prolog/hechos.pl` → consulta a Prolog → compara y muestra los resultados.
+Flujo: Python lee `data/*.json` → Scala calcula puntajes → Python genera `prolog/hechos.pl` → Prolog infiere y explica → Python compara, calcula estadísticas y muestra el resultado.
+
+Detalle en [`docs/arquitectura.md`](docs/arquitectura.md).
 
 ## Requisitos
 
@@ -27,62 +31,17 @@ Flujo: Python lee `data/*.json` → se los envía a Scala → recibe puntajes y 
 | JDK | 17 o superior (probado con 24) | `java -version` |
 | [Scala CLI](https://scala-cli.virtuslab.org/install) | reciente | `scala-cli version` |
 | [SWI-Prolog](https://www.swi-prolog.org/download/stable) | 10.1.7 | `swipl --version` |
-| Python | 3.10 o superior (probado con 3.14) | `py --version` (Windows) o `python3 --version` |
+| Python | 3.10 o superior (probado con 3.14) | `py --version` |
 
-Al instalar SWI-Prolog en Windows, marca **"Add swipl to the system PATH"**. Al instalar Python, marca **"Add python.exe to PATH"**.
+Al instalar SWI-Prolog marca **"Add swipl to the system PATH"**; al instalar Python, **"Add python.exe to PATH"**. Luego:
 
-No hay librerías de Python que instalar: solo se usa la biblioteca estándar.
-
-## Extensiones recomendadas (VS Code)
-
-- **Scala (Metals)**
-- **Python** (Microsoft)
-- **VSC-Prolog**
-
-## Estructura
-
-```
-.
-├── main.py                  # programa principal (integrador, consola)
-├── web.py                   # servidor de la interfaz web
-├── web/
-│   ├── index.html
-│   ├── app.js
-│   └── estilos.css
-├── data/
-│   ├── candidatos.json
-│   └── puestos.json
-├── integracion/
-│   ├── datos.py             # lectura y guardado de los JSON
-│   ├── comparar.py          # junta Scala + Prolog y compara
-│   ├── scala_service.py     # Python -> Scala (subprocess)
-│   ├── generador.py         # genera prolog/hechos.pl desde los datos
-│   └── prolog_service.py    # Python -> Prolog (subprocess)
-├── scala/
-│   ├── Datos.scala          # lee data/*.json para el menú (ujson)
-│   ├── Modelos.scala        # case class y enum
-│   ├── Funciones.scala      # puntaje, ranking, pattern matching
-│   ├── Repositorio.scala    # registrar y buscar
-│   ├── Integracion.scala    # modo no interactivo (--stdin)
-│   ├── Prolog.scala         # consulta Scala -> Prolog (menú)
-│   ├── Menu.scala           # menú de consola
-│   └── Main.scala
-└── prolog/
-    ├── conocimiento.pl      # reglas
-    └── hechos.pl            # generado por Python
+```bash
+py -m pip install -r requirements.txt
 ```
 
 ## Cómo ejecutar
 
-Clona el repo y, **desde la carpeta raíz**:
-
-```bash
-git clone https://github.com/Ashi-Games/Sistema-experto-LP.git
-cd Sistema-experto-LP
-py main.py
-```
-
-La primera vez tarda unos segundos porque Scala compila.
+Siempre desde la carpeta raíz del repo.
 
 ### Interfaz web
 
@@ -90,21 +49,30 @@ La primera vez tarda unos segundos porque Scala compila.
 py web.py
 ```
 
-Se abre `http://localhost:8000` (Ctrl+C para detener). Tiene tres pestañas:
+Se abre `http://localhost:8000` (Ctrl+C para detener).
 
-- **Evaluación**: ranking por puesto con puntaje (Scala), inferencia (Prolog) y si coinciden.
-- **Candidatos**: lista, registrar y eliminar (se guarda en `data/candidatos.json`).
-- **Puestos**: requisitos de cada puesto.
+| Usuario | Contraseña | Rol |
+| --- | --- | --- |
+| `admin` | `admin123` | Registra y elimina candidatos y puestos |
+| `evaluador` | `eval123` | Solo consulta |
 
-API usada por la página: `GET /api/datos`, `GET /api/evaluar`, `POST /api/candidatos`, `DELETE /api/candidatos/<id>`.
+Pestañas: **Evaluación** (ranking Scala vs Prolog y "¿Por qué?"), **Estadísticas** (pandas/numpy, descarga Excel/CSV), **Candidatos** y **Puestos**. Incluye modo oscuro.
 
-### Solo Scala (menú interactivo)
+Para agregar usuarios: `py -m integracion.usuarios agregar <usuario> <admin|evaluador> "<Nombre>"`.
+
+### Consola
+
+```bash
+py main.py
+```
+
+### Menú de Scala
 
 ```bash
 scala-cli run scala/
 ```
 
-El menú lee los mismos `data/*.json`. La opción 6 regenera `prolog/hechos.pl` con los datos del menú (incluye candidatos registrados en la sesión) y la opción 7 muestra un resumen por puesto usando un `Map`. La primera vez Scala CLI descarga la librería `ujson`.
+Lee los mismos `data/*.json`. La opción 6 consulta a Prolog y la 7 muestra un resumen por puesto con un `Map`.
 
 ### Solo Prolog
 
@@ -114,13 +82,46 @@ swipl prolog/conocimiento.pl
 
 ```prolog
 ?- findall(C, recomendado(C, p1), L).
+?- findall(M, motivo(c2, p1, M), L).
 ```
 
-Salir con `halt.`
+### Pruebas
 
-## Datos
+```bash
+py -m unittest discover -s pruebas -v
+```
 
-Para agregar candidatos o puestos, edita `data/candidatos.json` y `data/puestos.json`. Scala y Prolog toman los mismos datos desde Python.
+Casos esperados en `pruebas/prueba_scala.md`, `prueba_prolog.md` y `prueba_integracion.md`. Manual completo en [`docs/manual_usuario.md`](docs/manual_usuario.md).
+
+## Estructura
+
+```
+.
+├── main.py                    # integrador en consola
+├── web.py                     # servidor web, login y API REST
+├── requirements.txt           # pandas, numpy, openpyxl
+├── data/
+│   ├── candidatos.json
+│   ├── puestos.json
+│   ├── usuarios.json          # contraseñas cifradas (PBKDF2)
+│   └── resultados.json        # generado
+├── integracion/
+│   ├── datos.py               # lectura y guardado de JSON
+│   ├── scala_service.py       # Python -> Scala (subprocess)
+│   ├── generador.py           # genera prolog/hechos.pl
+│   ├── prolog_service.py      # Python -> Prolog (subprocess)
+│   ├── comparar.py            # junta Scala + Prolog y explica
+│   ├── estadisticas.py        # pandas + numpy, exportación
+│   └── usuarios.py            # clases Usuario / Administrador
+├── scala/                     # Modelos, Funciones, Repositorio, Datos, Integracion, Prolog, Menu, Main
+├── prolog/
+│   ├── conocimiento.pl        # reglas y módulo de explicación
+│   └── hechos.pl              # generado por Python
+├── web/                       # index.html, login.html, app.js, login.js, tema.js, estilos.css
+├── docs/                      # arquitectura.md, manual_usuario.md
+├── pruebas/                   # test_sistema.py y casos de prueba
+└── Entregrables/              # informe y presentación
+```
 
 ## Integrantes
 
@@ -129,4 +130,6 @@ Curso Lenguajes de Programación — UTP, 8.º ciclo. Docente: José Antonio Esp
 - Berrocal Reyes, Camila
 - Cisneros Ilizarbe, Michael
 - Huamani Aguirre, Axel
-- Limaylla Santos, Eidan
+- Limaylla Santos, Eidan
+
+Licencia MIT.

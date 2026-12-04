@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-04T01:35:45",
+  "generado": "2026-12-04T02:22:13",
   "evaluaciones": [
     {
       "puesto_id": "p1",
@@ -9,7 +9,8 @@
       "puntaje": 97,
       "scala": "Apto",
       "prolog": "Recomendado",
-      "ok": true
+      "ok": true,
+      "motivos": []
     },
     {
       "puesto_id": "p1",
@@ -19,7 +20,8 @@
       "puntaje": 96,
       "scala": "Apto",
       "prolog": "Recomendado",
-      "ok": true
+      "ok": true,
+      "motivos": []
     },
     {
       "puesto_id": "p1",
@@ -29,7 +31,8 @@
       "puntaje": 95,
       "scala": "Apto",
       "prolog": "Apto",
-      "ok": true
+      "ok": true,
+      "motivos": []
     },
     {
       "puesto_id": "p1",
@@ -39,7 +42,10 @@
       "puntaje": 81,
       "scala": "EnEvaluacion",
       "prolog": "EnEvaluacion",
-      "ok": true
+      "ok": true,
+      "motivos": [
+        "Falta la habilidad: sql"
+      ]
     },
     {
       "puesto_id": "p1",
@@ -49,7 +55,13 @@
       "puntaje": 53,
       "scala": "NoApto",
       "prolog": "NoApto",
-      "ok": true
+      "ok": true,
+      "motivos": [
+        "Experiencia: 2 años (pide 3 años)",
+        "Estudios: técnico (pide licenciado)",
+        "Nota de entrevista: 70 (pide 75)",
+        "Falta la habilidad: sql"
+      ]
     },
     {
       "puesto_id": "p1",
@@ -59,7 +71,14 @@
       "puntaje": 39,
       "scala": "NoApto",
       "prolog": "NoApto",
-      "ok": true
+      "ok": true,
+      "motivos": [
+        "Experiencia: 1 año (pide 3 años)",
+        "Estudios: bachiller (pide licenciado)",
+        "Nota de entrevista: 60 (pide 75)",
+        "Falta la habilidad: scala",
+        "Falta la habilidad: sql"
+      ]
     },
     {
       "puesto_id": "p2",
@@ -69,7 +88,8 @@
       "puntaje": 96,
       "scala": "Apto",
       "prolog": "Recomendado",
-      "ok": true
+      "ok": true,
+      "motivos": []
     },
     {
       "puesto_id": "p2",
@@ -79,7 +99,10 @@
       "puntaje": 84,
       "scala": "EnEvaluacion",
       "prolog": "EnEvaluacion",
-      "ok": true
+      "ok": true,
+      "motivos": [
+        "Falta la habilidad: python"
+      ]
     },
     {
       "puesto_id": "p2",
@@ -89,7 +112,10 @@
       "puntaje": 82,
       "scala": "EnEvaluacion",
       "prolog": "EnEvaluacion",
-      "ok": true
+      "ok": true,
+      "motivos": [
+        "Falta la habilidad: python"
+      ]
     },
     {
       "puesto_id": "p2",
@@ -99,7 +125,10 @@
       "puntaje": 81,
       "scala": "EnEvaluacion",
       "prolog": "EnEvaluacion",
-      "ok": true
+      "ok": true,
+      "motivos": [
+        "Falta la habilidad: sql"
+      ]
     },
     {
       "puesto_id": "p2",
@@ -109,7 +138,12 @@
       "puntaje": 54,
       "scala": "NoApto",
       "prolog": "NoApto",
-      "ok": true
+      "ok": true,
+      "motivos": [
+        "Estudios: técnico (pide bachiller)",
+        "Falta la habilidad: python",
+        "Falta la habilidad: sql"
+      ]
     },
     {
       "puesto_id": "p2",
@@ -119,7 +153,13 @@
       "puntaje": 52,
       "scala": "NoApto",
       "prolog": "NoApto",
-      "ok": true
+      "ok": true,
+      "motivos": [
+        "Experiencia: 1 año (pide 2 años)",
+        "Nota de entrevista: 60 (pide 70)",
+        "Falta la habilidad: python",
+        "Falta la habilidad: sql"
+      ]
     }
   ],
   "estadisticas": {

@@ -63,6 +63,8 @@ def main():
         print(f"{'Candidato':<10}{'Pts':>5}  {'Scala':<13}{'Prolog':<14}OK")
         for f in bloque["filas"]:
             print(f"{f['nombre']:<10}{f['puntaje']:>5}  {f['scala']:<13}{f['prolog']:<14}{'si' if f['ok'] else 'NO'}")
+            if f["motivos"]:                       # módulo de explicación (Prolog)
+                print(f"{'':<17}-> " + "; ".join(f["motivos"]))
 
     mostrar_estadisticas(evaluacion)
     print("\nProceso terminado.")

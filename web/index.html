@@ -26,6 +26,10 @@
           <button data-tab="puestos">Puestos</button>
         </nav>
         <button id="btnTema" class="tema" title="Cambiar tema" aria-label="Cambiar tema"></button>
+        <div class="sesion">
+          <span id="usuarioActual" class="usuario"></span>
+          <button id="btnSalir" class="salir">Salir</button>
+        </div>
       </div>
     </div>
   </header>
@@ -43,17 +47,21 @@
       <div class="card">
         <table class="tabla">
           <thead>
-            <tr><th>#</th><th>Candidato</th><th>Puntaje</th><th>Scala</th><th>Prolog</th><th>Coincide</th></tr>
+            <tr><th>#</th><th>Candidato</th><th>Puntaje</th><th>Scala</th><th>Prolog</th><th>Coincide</th><th>Explicación</th></tr>
           </thead>
           <tbody id="filasEval"></tbody>
         </table>
       </div>
-      <p class="nota">Las habilidades resaltadas son las que pide el puesto. Prolog marca "Recomendado" a los aptos con nota ≥ 85, que en Scala cuentan como "Apto".</p>
+      <p class="nota">Las habilidades resaltadas son las que pide el puesto. Prolog marca "Recomendado" a los aptos con nota ≥ 85, que en Scala cuentan como "Apto". "¿Por qué?" muestra los requisitos que no cumple según la regla <code>motivo/3</code> de Prolog.</p>
     </section>
 
     <!-- ESTADÍSTICAS -->
     <section id="estadisticas" class="vista">
-      <p id="estadoStats" class="estado"></p>
+      <div class="barra">
+        <a class="boton" href="/api/exportar?formato=xlsx">Descargar Excel</a>
+        <a class="boton" href="/api/exportar?formato=csv">Descargar CSV</a>
+        <span id="estadoStats" class="estado"></span>
+      </div>
       <div id="statsGeneral" class="metricas"></div>
       <div class="grid2 igual">
         <div class="card">
@@ -74,6 +82,7 @@
 
     <!-- CANDIDATOS -->
     <section id="candidatos" class="vista">
+      <p class="aviso solo-evaluador">Estás como evaluador: puedes consultar, pero solo el administrador registra o elimina.</p>
       <div class="grid2">
         <div class="card">
           <h2>Candidatos registrados</h2>
@@ -109,6 +118,7 @@
 
     <!-- PUESTOS -->
     <section id="puestos" class="vista">
+      <p class="aviso solo-evaluador">Estás como evaluador: puedes consultar, pero solo el administrador registra o elimina.</p>
       <div class="grid2">
         <div id="listaPuestos" class="grid-puestos"></div>
 
@@ -140,6 +150,7 @@
     Lenguajes de Programación · UTP · Berrocal, Cisneros, Huamani, Limaylla
   </footer>
 
+  <script src="tema.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

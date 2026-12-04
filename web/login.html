@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · Sistema experto</title>
+  <link rel="icon" href="data:,">
+  <script>
+    try { const t = localStorage.getItem("tema"); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body class="pagina-login">
+  <button id="btnTema" class="tema tema-flotante" aria-label="Cambiar tema"></button>
+
+  <main class="login-caja">
+    <div class="login-marca">
+      <div class="logo" aria-hidden="true">SE</div>
+      <h1>Sistema experto de selección</h1>
+      <p class="sub">Scala calcula · Prolog infiere · Python integra</p>
+    </div>
+
+    <form id="formLogin" class="card form">
+      <h2>Iniciar sesión</h2>
+      <label>Usuario <input name="usuario" autocomplete="username" placeholder="admin" required autofocus></label>
+      <label>Contraseña <input name="clave" type="password" autocomplete="current-password" required></label>
+      <button class="primario" type="submit">Entrar</button>
+      <p id="msgLogin" class="estado"></p>
+    </form>
+
+    <div class="login-roles">
+      <div><b>Administrador</b> registra y elimina candidatos y puestos.</div>
+      <div><b>Evaluador</b> solo consulta evaluaciones y estadísticas.</div>
+    </div>
+  </main>
+
+  <script src="tema.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>
