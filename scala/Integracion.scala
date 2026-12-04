@@ -2,7 +2,7 @@ import scala.io.Source
 
 object Integracion:
 
-  private def parseEstudios(s: String): Estudios =
+  def parseEstudios(s: String): Estudios =
     s.trim.toLowerCase match
       case "tecnico"    => Estudios.Tecnico
       case "bachiller"  => Estudios.Bachiller
@@ -30,4 +30,4 @@ object Integracion:
     val lineas = try src.getLines().toList finally src.close()
     val (candidatos, puestos) = leerEntrada(lineas)
     for p <- puestos; r <- Funciones.evaluar(candidatos, p) do
-      println(s"R|${p.id}|${r.candidato.id}|${r.puntaje}|${r.clasificacion}")
+      println(s"R|${p.id}|${r.candidato.id}|${r.puntaje}|${r.clasificacion}")

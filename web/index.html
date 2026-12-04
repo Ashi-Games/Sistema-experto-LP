@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema experto de selección de candidatos</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <div>
+        <h1>Sistema experto de selección</h1>
+        <p class="sub">Scala calcula · Prolog infiere · Python integra</p>
+      </div>
+      <nav id="tabs">
+        <button data-tab="evaluacion" class="activo">Evaluación</button>
+        <button data-tab="candidatos">Candidatos</button>
+        <button data-tab="puestos">Puestos</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- EVALUACIÓN -->
+    <section id="evaluacion" class="vista activa">
+      <div class="barra">
+        <select id="selPuesto" aria-label="Puesto"></select>
+        <button id="btnEvaluar" class="primario">Volver a evaluar</button>
+        <span id="estadoEval" class="estado"></span>
+      </div>
+      <div id="metricas" class="metricas"></div>
+      <div id="requisitos" class="requisitos"></div>
+      <div class="card">
+        <table class="tabla">
+          <thead>
+            <tr><th>#</th><th>Candidato</th><th>Puntaje</th><th>Scala</th><th>Prolog</th><th>Coincide</th></tr>
+          </thead>
+          <tbody id="filasEval"></tbody>
+        </table>
+      </div>
+      <p class="nota">Las habilidades resaltadas son las que pide el puesto. Prolog marca "Recomendado" a los aptos con nota ≥ 85, que en Scala cuentan como "Apto".</p>
+    </section>
+
+    <!-- CANDIDATOS -->
+    <section id="candidatos" class="vista">
+      <div class="grid2">
+        <div class="card">
+          <h2>Candidatos registrados</h2>
+          <table class="tabla">
+            <thead>
+              <tr><th>Id</th><th>Nombre</th><th>Exp.</th><th>Estudios</th><th>Nota</th><th>Habilidades</th><th></th></tr>
+            </thead>
+            <tbody id="filasCand"></tbody>
+          </table>
+        </div>
+
+        <form id="formCand" class="card form">
+          <h2>Registrar candidato</h2>
+          <label>Nombre <input name="nombre" placeholder="Rosa" required></label>
+          <div class="fila">
+            <label>Años de experiencia <input name="anios_exp" type="number" min="0" max="60" placeholder="3" required></label>
+            <label>Nota de entrevista <input name="nota" type="number" min="0" max="100" placeholder="80" required></label>
+          </div>
+          <label>Estudios
+            <select name="estudios">
+              <option value="tecnico">Técnico</option>
+              <option value="bachiller">Bachiller</option>
+              <option value="licenciado" selected>Licenciado</option>
+              <option value="maestria">Maestría</option>
+            </select>
+          </label>
+          <label>Habilidades (separadas por coma) <input name="habilidades" placeholder="scala, sql, python" required></label>
+          <button class="primario" type="submit">Registrar y evaluar</button>
+          <p id="msgForm" class="estado"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- PUESTOS -->
+    <section id="puestos" class="vista">
+      <div id="listaPuestos" class="grid-puestos"></div>
+    </section>
+  </main>
+
+  <footer class="wrap pie">
+    Lenguajes de Programación · UTP · Berrocal, Cisneros, Huamani, Limaylla
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

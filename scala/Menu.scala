@@ -13,6 +13,7 @@ object Menu:
       |4. Buscar candidato por nombre
       |5. Evaluar candidatos para un puesto (Scala)
       |6. Consultar recomendaciones (Prolog)
+      |7. Resumen por puesto (Map)
       |0. Salir""".stripMargin
 
   private def leer(msg: String): String =
@@ -67,10 +68,21 @@ object Menu:
 
   private def consultarProlog(repo: Repositorio, p: Puesto): Unit =
     println(s"\nConsulta (Prolog) para ${p.nombre}:")
-    for rel <- List("recomendado", "en_evaluacion", "no_apto") do
-      Prolog.candidatos(repo, rel, p.id) match
-        case Right(cs) => println(s"  $rel: ${cs.map(_.nombre).mkString(", ")}")
-        case Left(e)   => println(s"  Error: $e")
+    Prolog.generarHechos(repo) match
+      case Left(e) => println(s"  Error: $e")
+      case Right(_) =>
+        for rel <- List("recomendado", "en_evaluacion", "no_apto") do
+          Prolog.candidatos(repo, rel, p.id) match
+            case Right(cs) => println(s"  $rel: ${cs.map(_.nombre).mkString(", ")}")
+            case Left(e)   => println(s"  Error: $e")
+
+  private def resumen(repo: Repositorio): Unit =
+    println("\nResumen por puesto (Map[Clasificacion, Int]):")
+    repo.puestos.foreach { p =>
+      val m = Funciones.resumen(repo.candidatos, p)
+      val txt = Clasificacion.values.map(k => s"$k: ${m.getOrElse(k, 0)}").mkString(" | ")
+      println(s"  ${p.nombre} -> $txt")
+    }
 
   private def ejecutar(op: String, repo: Repositorio): Repositorio =
     op match
@@ -91,6 +103,9 @@ object Menu:
       case "6" =>
         elegirPuesto(repo).foreach(p => consultarProlog(repo, p))
         repo
+      case "7" =>
+        resumen(repo)
+        repo
       case _ =>
         println("Opción no válida.")
         repo
@@ -100,4 +115,4 @@ object Menu:
     println(texto)
     leer("Opción: ") match
       case "0" => println("Hasta luego.")
-      case op  => correr(ejecutar(op, repo))
+      case op  => correr(ejecutar(op, repo))

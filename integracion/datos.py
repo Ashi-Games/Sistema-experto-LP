@@ -16,3 +16,9 @@ def cargar_candidatos():
 
 def cargar_puestos():
     return _leer("puestos.json")
+
+
+def guardar_candidatos(candidatos):
+    """Guarda un candidato por línea, igual que el formato original."""
+    filas = ",\n  ".join(json.dumps(c, ensure_ascii=False) for c in candidatos)
+    (DATA / "candidatos.json").write_text(f"[\n  {filas}\n]\n", encoding="utf-8")

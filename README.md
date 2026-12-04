@@ -43,16 +43,23 @@ No hay librerías de Python que instalar: solo se usa la biblioteca estándar.
 
 ```
 .
-├── main.py                  # programa principal (integrador)
+├── main.py                  # programa principal (integrador, consola)
+├── web.py                   # servidor de la interfaz web
+├── web/
+│   ├── index.html
+│   ├── app.js
+│   └── estilos.css
 ├── data/
 │   ├── candidatos.json
 │   └── puestos.json
 ├── integracion/
-│   ├── datos.py             # lectura de los JSON
+│   ├── datos.py             # lectura y guardado de los JSON
+│   ├── comparar.py          # junta Scala + Prolog y compara
 │   ├── scala_service.py     # Python -> Scala (subprocess)
 │   ├── generador.py         # genera prolog/hechos.pl desde los datos
 │   └── prolog_service.py    # Python -> Prolog (subprocess)
 ├── scala/
+│   ├── Datos.scala          # lee data/*.json para el menú (ujson)
 │   ├── Modelos.scala        # case class y enum
 │   ├── Funciones.scala      # puntaje, ranking, pattern matching
 │   ├── Repositorio.scala    # registrar y buscar
@@ -77,11 +84,27 @@ py main.py
 
 La primera vez tarda unos segundos porque Scala compila.
 
+### Interfaz web
+
+```bash
+py web.py
+```
+
+Se abre `http://localhost:8000` (Ctrl+C para detener). Tiene tres pestañas:
+
+- **Evaluación**: ranking por puesto con puntaje (Scala), inferencia (Prolog) y si coinciden.
+- **Candidatos**: lista, registrar y eliminar (se guarda en `data/candidatos.json`).
+- **Puestos**: requisitos de cada puesto.
+
+API usada por la página: `GET /api/datos`, `GET /api/evaluar`, `POST /api/candidatos`, `DELETE /api/candidatos/<id>`.
+
 ### Solo Scala (menú interactivo)
 
 ```bash
 scala-cli run scala/
 ```
+
+El menú lee los mismos `data/*.json`. La opción 6 regenera `prolog/hechos.pl` con los datos del menú (incluye candidatos registrados en la sesión) y la opción 7 muestra un resumen por puesto usando un `Map`. La primera vez Scala CLI descarga la librería `ujson`.
 
 ### Solo Prolog
 
@@ -99,6 +122,11 @@ Salir con `halt.`
 
 Para agregar candidatos o puestos, edita `data/candidatos.json` y `data/puestos.json`. Scala y Prolog toman los mismos datos desde Python.
 
-## Autor
+## Integrantes
 
-<Eidan Limaylla Santos> — <lenguajes de programacion / 8vo ciclo>
+Curso Lenguajes de Programación — UTP, 8.º ciclo. Docente: José Antonio Espinal Teves.
+
+- Berrocal Reyes, Camila
+- Cisneros Ilizarbe, Michael
+- Huamani Aguirre, Axel
+- Limaylla Santos, Eidan

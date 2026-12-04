@@ -34,3 +34,7 @@ object Funciones:
   def evaluar(cs: List[Candidato], p: Puesto): List[Resultado] =
     cs.map(c => Resultado(c, p, puntaje(c, p), clasificar(c, p)))
       .sortBy(r => -r.puntaje)
+
+  // Cuántos candidatos hay en cada clasificación (colección Map)
+  def resumen(cs: List[Candidato], p: Puesto): Map[Clasificacion, Int] =
+    evaluar(cs, p).groupBy(_.clasificacion).map((k, rs) => k -> rs.size)

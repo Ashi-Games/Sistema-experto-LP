@@ -1,22 +1,9 @@
 import time
 
+from integracion.comparar import coinciden, veredicto_prolog
 from integracion.datos import cargar_candidatos, cargar_puestos
 from integracion.prolog_service import consultar_prolog
 from integracion.scala_service import ejecutar_scala
-
-
-def veredicto_prolog(inferencia, id_candidato):
-    if id_candidato in inferencia["recomendado"]:
-        return "Recomendado"
-    if id_candidato in inferencia["en_evaluacion"]:
-        return "EnEvaluacion"
-    if id_candidato in inferencia["no_apto"]:
-        return "NoApto"
-    return "Apto"
-
-
-def coinciden(scala, prolog):
-    return scala == ("Apto" if prolog == "Recomendado" else prolog)
 
 
 def main():
@@ -60,4 +47,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main()
